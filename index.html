@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>計算機</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #1a1a2e;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .calculator {
+      background: #16213e;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      width: 320px;
+    }
+
+    .display {
+      background: #0f3460;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      text-align: right;
+      min-height: 90px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+    }
+
+    .display .expression {
+      color: #a8b2d8;
+      font-size: 14px;
+      min-height: 20px;
+      word-break: break-all;
+    }
+
+    .display .current {
+      color: #e2e8f0;
+      font-size: 36px;
+      font-weight: 300;
+      word-break: break-all;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 18px;
+      font-size: 18px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.1s ease;
+      user-select: none;
+    }
+
+    button:active {
+      transform: scale(0.94);
+    }
+
+    .btn-num {
+      background: #1a1a3e;
+      color: #e2e8f0;
+    }
+
+    .btn-num:hover {
+      background: #252550;
+    }
+
+    .btn-op {
+      background: #0f3460;
+      color: #53d8fb;
+    }
+
+    .btn-op:hover {
+      background: #1a4a7a;
+    }
+
+    .btn-eq {
+      background: #e94560;
+      color: #fff;
+    }
+
+    .btn-eq:hover {
+      background: #ff5577;
+    }
+
+    .btn-clear {
+      background: #533483;
+      color: #fff;
+    }
+
+    .btn-clear:hover {
+      background: #6a44a8;
+    }
+
+    .btn-special {
+      background: #0f3460;
+      color: #a8b2d8;
+    }
+
+    .btn-special:hover {
+      background: #1a4a7a;
+    }
+
+    .span-2 {
+      grid-column: span 2;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="display">
+      <div class="expression" id="expression"></div>
+      <div class="current" id="current">0</div>
+    </div>
+    <div class="buttons">
+      <button class="btn-clear" onclick="clearAll()">AC</button>
+      <button class="btn-special" onclick="toggleSign()">+/-</button>
+      <button class="btn-special" onclick="percent()">%</button>
+      <button class="btn-op" onclick="setOp('/')">÷</button>
+
+      <button class="btn-num" onclick="input('7')">7</button>
+      <button class="btn-num" onclick="input('8')">8</button>
+      <button class="btn-num" onclick="input('9')">9</button>
+      <button class="btn-op" onclick="setOp('*')">×</button>
+
+      <button class="btn-num" onclick="input('4')">4</button>
+      <button class="btn-num" onclick="input('5')">5</button>
+      <button class="btn-num" onclick="input('6')">6</button>
+      <button class="btn-op" onclick="setOp('-')">−</button>
+
+      <button class="btn-num" onclick="input('1')">1</button>
+      <button class="btn-num" onclick="input('2')">2</button>
+      <button class="btn-num" onclick="input('3')">3</button>
+      <button class="btn-op" onclick="setOp('+')">+</button>
+
+      <button class="btn-num span-2" onclick="input('0')">0</button>
+      <button class="btn-num" onclick="inputDot()">.</button>
+      <button class="btn-eq" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <script>
+    let current = '0';
+    let previous = null;
+    let operator = null;
+    let shouldReset = false;
+    let expression = '';
+
+    const currentEl = document.getElementById('current');
+    const expressionEl = document.getElementById('expression');
+
+    function updateDisplay() {
+      currentEl.textContent = current;
+      expressionEl.textContent = expression;
+    }
+
+    function input(digit) {
+      if (shouldReset) {
+        current = digit;
+        shouldReset = false;
+      } else {
+        if (current === '0') {
+          current = digit;
+        } else {
+          if (current.length < 12) current += digit;
+        }
+      }
+      updateDisplay();
+    }
+
+    function inputDot() {
+      if (shouldReset) {
+        current = '0.';
+        shouldReset = false;
+      } else if (!current.includes('.')) {
+        current += '.';
+      }
+      updateDisplay();
+    }
+
+    function setOp(op) {
+      if (operator && !shouldReset) {
+        calculate(true);
+      }
+      previous = parseFloat(current);
+      operator = op;
+      shouldReset = true;
+
+      const opSymbols = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+      expression = `${previous} ${opSymbols[op]}`;
+      updateDisplay();
+    }
+
+    function calculate(chaining = false) {
+      if (operator === null || previous === null) return;
+
+      const curr = parseFloat(current);
+      let result;
+
+      switch (operator) {
+        case '+': result = previous + curr; break;
+        case '-': result = previous - curr; break;
+        case '*': result = previous * curr; break;
+        case '/':
+          if (curr === 0) {
+            current = 'エラー';
+            expression = '';
+            operator = null;
+            previous = null;
+            updateDisplay();
+            return;
+          }
+          result = previous / curr;
+          break;
+      }
+
+      const opSymbols = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+      if (!chaining) {
+        expression = `${previous} ${opSymbols[operator]} ${curr} =`;
+      }
+
+      // 浮動小数点の丸め
+      result = parseFloat(result.toPrecision(12));
+      current = String(result);
+      if (!chaining) {
+        operator = null;
+        previous = null;
+      }
+      shouldReset = true;
+      updateDisplay();
+    }
+
+    function clearAll() {
+      current = '0';
+      previous = null;
+      operator = null;
+      shouldReset = false;
+      expression = '';
+      updateDisplay();
+    }
+
+    function toggleSign() {
+      if (current === '0' || current === 'エラー') return;
+      current = current.startsWith('-') ? current.slice(1) : '-' + current;
+      updateDisplay();
+    }
+
+    function percent() {
+      const val = parseFloat(current);
+      current = String(val / 100);
+      updateDisplay();
+    }
+
+    // キーボード対応
+    document.addEventListener('keydown', (e) => {
+      if (e.key >= '0' && e.key <= '9') input(e.key);
+      else if (e.key === '.') inputDot();
+      else if (e.key === '+') setOp('+');
+      else if (e.key === '-') setOp('-');
+      else if (e.key === '*') setOp('*');
+      else if (e.key === '/') { e.preventDefault(); setOp('/'); }
+      else if (e.key === 'Enter' || e.key === '=') calculate();
+      else if (e.key === 'Escape') clearAll();
+      else if (e.key === 'Backspace') {
+        if (current.length > 1) current = current.slice(0, -1);
+        else current = '0';
+        updateDisplay();
+      }
+    });
+  </script>
+</body>
+</html>
